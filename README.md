@@ -7,7 +7,7 @@ Django-приложение для онлайн-продажи цветов с �
 ### 1. Клонирование репозитория
 
 ```bash
-git clone https://github.com/your-username/FinalProject.git
+git clone https://github.com/Shch2295404/FinalProject.git
 cd FinalProject
 ```
 
