@@ -1,18 +1,9 @@
-import json
-import os
 import logging
 import requests
+from django.conf import settings
 
-# Настройка путей
-config_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'config.json')
-if not os.path.exists(config_path):
-    raise FileNotFoundError(f"Файл конфигурации не найден: {config_path}")
-
-with open(config_path) as config_file:
-    config = json.load(config_file)
-
-API_TOKEN = config['telegram_token']
-CHAT_ID = config['chat_id']
+API_TOKEN = settings.TELEGRAM_TOKEN
+CHAT_ID = settings.TELEGRAM_CHAT_ID
 
 # Настройка логгирования
 logging.basicConfig(level=logging.INFO)

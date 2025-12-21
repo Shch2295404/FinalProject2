@@ -9,7 +9,7 @@ with open(os.path.join(BASE_DIR, 'config.json')) as config_file:
     config = json.load(config_file)
 
 # Секретный ключ и настройки отладки
-SECRET_KEY = config.get('secret_key', 'django-insecure-)m*(m4k=ee(*m8gpbmp2t-(6v)p%w4d%7@w2)@uj@5s3+4_b&(')
+SECRET_KEY = config['secret_key']  # Обязательный параметр, без fallback
 DEBUG = config.get('debug', False)
 
 ALLOWED_HOSTS = config.get('allowed_hosts', ['fd.vivikey.tech'])
@@ -124,8 +124,16 @@ LOGGING = {
 }
 
 
-AIORGRAM_API_TOKEN = config['telegram_token']
+# Telegram Bot настройки
+TELEGRAM_TOKEN = config['telegram_token']
+TELEGRAM_CHAT_ID = config['chat_id']
 WEBHOOK_URL = config['webhook_url']
+
+# DaData настройки
+DADATA_TOKEN = config['dadata_token']
+
+# FileViewer настройки
+EXCLUDE_FILES_AND_DIRS = config.get('exclude_files_and_dirs', [])
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

@@ -1,4 +1,3 @@
-import json
 import os
 import logging
 import sys
@@ -21,19 +20,13 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'flower_delivery.settings')
 import django
 django.setup()
 
-# Импорт моделей Django
+# Импорт настроек и моделей Django
+from django.conf import settings
 from orders.models import Product, Order, Review
 
-# Загрузка конфигурации
-config_path = os.path.join(parent_path, 'config.json')
-if not os.path.exists(config_path):
-    raise FileNotFoundError(f"Файл конфигурации не найден: {config_path}")
-
-with open(config_path) as config_file:
-    config = json.load(config_file)
-
-API_TOKEN = config['telegram_token']
-WEBHOOK_HOST = config['webhook_url']
+# Получение конфигурации из settings
+API_TOKEN = settings.TELEGRAM_TOKEN
+WEBHOOK_HOST = settings.WEBHOOK_URL
 WEBHOOK_PATH = '/webhook/'
 WEBHOOK_URL = f"{WEBHOOK_HOST}{WEBHOOK_PATH}"
 

@@ -3,28 +3,15 @@ from django.contrib.auth import login, authenticate
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.sessions.models import Session
+from django.conf import settings
 from .forms import CustomUserCreationForm
 from orders.models import Product, Cart, CartItem
 from .models import Address
 from django.contrib import messages
 from dadata import Dadata
 import logging
-import json
-import os
 
 logger = logging.getLogger('my_custom_logger')
-
-# Загрузка конфигурации из файла config.json
-config_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'config.json')
-if not os.path.exists(config_path):
-    raise FileNotFoundError(f"Файл конфигурации не найден: {config_path}")
-
-with open(config_path) as config_file:
-    config = json.load(config_file)
-
-dadata_token = config.get('dadata_token')
-if not dadata_token:
-    raise ValueError("Токен DaData не найден в конфигурации")
 
 def register(request):
     if request.method == 'POST':
@@ -110,7 +97,7 @@ def add_address(request):
         full_address = request.POST['full_address']
         is_default = 'is_default' in request.POST
 
-        dadata = Dadata(dadata_token)
+        dadata = Dadata(settings.DADATA_TOKEN)
 
         try:
             result = dadata.suggest("address", full_address)
@@ -159,7 +146,7 @@ def search_address(request):
     found_addresses = []
 
     if search_query:
-        dadata = Dadata(dadata_token)
+        dadata = Dadata(settings.DADATA_TOKEN)
         result = dadata.suggest("address", search_query)
 
         for suggestion in result:

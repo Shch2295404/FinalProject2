@@ -1,20 +1,15 @@
 from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.conf import settings
 import os
 import logging
-import json
-from pathlib import Path
 
 logger = logging.getLogger('django')
 
-# Загрузка конфигурации из config.json
-BASE_DIR = Path(__file__).resolve().parent.parent
-config_path = os.path.join(BASE_DIR, 'config.json')
-with open(config_path, 'r') as config_file:
-    config = json.load(config_file)
+# Список исключаемых файлов и папок из settings
+EXCLUDE_FILES_AND_DIRS = settings.EXCLUDE_FILES_AND_DIRS
 
-# Список исключаемых файлов и папок
-EXCLUDE_FILES_AND_DIRS = config.get('exclude_files_and_dirs', [])
-
+@login_required
 def list_files(request, path=''):
     base_dir = '/srv/flower_delivery'  # Абсолютный путь к вашему проекту
     target_dir = os.path.join(base_dir, path)
@@ -39,6 +34,7 @@ def list_files(request, path=''):
     }
     return render(request, 'fileviewer/list_files.html', context)
 
+@login_required
 def view_file(request, path):
     base_dir = '/srv/flower_delivery'  # Абсолютный путь к вашему проекту
     file_path = os.path.join(base_dir, path)

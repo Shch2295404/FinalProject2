@@ -1,0 +1,11 @@
+{
+  "secret_key": "your-secret-key-here",
+  "debug": true,
+  "allowed_hosts": ["localhost", "127.0.0.1"],
+  "telegram_token": "your-telegram-bot-token",
+  "webhook_url": "https://your-domain.com",
+  "my_chat_id": "your-personal-chat-id",
+  "chat_id": "your-group-chat-id",
+  "exclude_files_and_dirs": ["config.json", ".git", "venv", ".gitignore", "flower_delivery.sock", "db.sqlite3", "debug.log"],
+  "dadata_token": "your-dadata-token"
+}
