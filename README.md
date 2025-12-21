@@ -1,77 +1,202 @@
-FinalProject — это Django-приложение-витрина для онлайн-продажи цветов с корзиной, оформлением заказов, адресной книгой и уведомлениями в Telegram.
-Код делится на четыре логических блока (orders, users, fileviewer, ядро flower_delivery) и использует внешние сервисы — Telegram Bot API и DaData.
-Секреты читаются из config.json; база данных по-умолчанию — SQLite, развертывание рассчитано на Gunicorn + Nginx.
-CI/CD, тесты и контейнеризация отсутствуют — эти задачи приоритетны для дальнейшего развития.
+# Flower Delivery
 
-1. Общее описание проекта
-•	Назначение — веб-магазин для оформления заказов на доставку цветов и внутренний административный интерфейс (кабинет менеджера).
-•	Ключевые функциональные блоки
-1.	Каталог и корзина (orders) — CRUD товаров/категорий, корзина (для гостя и авторизованного пользователя), оформление и отмена заказов (raw.githubusercontent.com).
-2.	Пользователи и адреса (users) — регистрация, кастомная модель CustomUser, валидация адресов через DaData, выбор адреса по-умолчанию (raw.githubusercontent.com, raw.githubusercontent.com).
-3.	Интеграции — уведомления о новых/отменённых заказах в Telegram (orders/bot_utils.py) (raw.githubusercontent.com).
-4.	Просмотр файлов (fileviewer) — простейший LFI-браузер файлов сервера (для отладки; несёт риски) (raw.githubusercontent.com).
+Django-приложение для онлайн-продажи цветов с корзиной, оформлением заказов, адресной книгой и уведомлениями в Telegram.
 
-2. Структура файлов/папок (до 3-го уровня)
-```   
+## Быстрый старт
+
+### 1. Клонирование репозитория
+
+```bash
+git clone https://github.com/your-username/FinalProject.git
+cd FinalProject
+```
+
+### 2. Создание виртуального окружения
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate  # Linux/macOS
+# или
+.venv\Scripts\activate  # Windows
+```
+
+### 3. Установка зависимостей
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Настройка конфигурации
+
+Скопируйте файл-пример и заполните своими данными:
+
+```bash
+cp config.example.json config.json
+```
+
+Отредактируйте `config.json`:
+
+```json
+{
+  "secret_key": "ваш-секретный-ключ-django",
+  "debug": true,
+  "allowed_hosts": ["localhost", "127.0.0.1"],
+  "telegram_token": "токен-вашего-telegram-бота",
+  "webhook_url": "https://ваш-домен.com",
+  "my_chat_id": "ваш-личный-chat-id",
+  "chat_id": "chat-id-для-уведомлений",
+  "exclude_files_and_dirs": ["config.json", ".git", "venv"],
+  "dadata_token": "токен-dadata-api"
+}
+```
+
+**Где получить токены:**
+- `secret_key` — сгенерировать: `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`
+- `telegram_token` — получить у [@BotFather](https://t.me/BotFather)
+- `chat_id` — отправить сообщение боту и получить через `https://api.telegram.org/bot<TOKEN>/getUpdates`
+- `dadata_token` — зарегистрироваться на [dadata.ru](https://dadata.ru/)
+
+### 5. Применение миграций
+
+```bash
+python manage.py makemigrations users orders fileviewer
+python manage.py migrate
+```
+
+### 6. Создание суперпользователя
+
+```bash
+python manage.py createsuperuser
+```
+
+### 7. Запуск сервера разработки
+
+```bash
+python manage.py runserver
+```
+
+Приложение доступно по адресу: http://127.0.0.1:8000/
+
+---
+
+## Структура проекта
+
+```
 FinalProject/
 ├── flower_delivery/          # Django-ядро: настройки, URL, wsgi
 │   ├── settings.py
 │   ├── urls.py
 │   └── wsgi.py
-├── orders/                   # Каталог, корзина, Telegram-utils
+├── orders/                   # Каталог, корзина, заказы, Telegram-уведомления
 │   ├── models.py
 │   ├── views.py
 │   ├── forms.py
-│   └── bot_utils.py
+│   ├── bot.py                # Telegram-бот (aiogram)
+│   └── bot_utils.py          # Уведомления в Telegram
 ├── users/                    # Пользователи, адреса, регистрация
 │   ├── models.py
 │   ├── views.py
 │   └── forms.py
-├── fileviewer/               # Браузер файлов (LFI-риск)
+├── fileviewer/               # Браузер файлов (только для авторизованных)
 │   └── views.py
 ├── templates/                # Django templates (HTML)
-├── static/                   # CSS/JS/изображения интерфейса
-├── media/ products/          # Загружаемые фото букетов
-├── manage.py                 # Django CLI-скрипт
+├── static/                   # CSS/JS/изображения
+├── media/products/           # Загружаемые фото товаров
+├── config.example.json       # Пример конфигурации
 ├── requirements.txt          # Python-зависимости
-└── README.md / LICENSE
+└── manage.py
 ```
 
+---
+
+## Функциональные блоки
+
+### 1. Каталог и корзина (orders)
+- CRUD товаров и категорий
+- Корзина для гостей и авторизованных пользователей
+- Оформление и отмена заказов
+- Уведомления о заказах в Telegram
+
+### 2. Пользователи и адреса (users)
+- Регистрация и авторизация
+- Кастомная модель CustomUser с ролями (Admin, Manager, User)
+- Валидация адресов через DaData API
+- Выбор адреса по умолчанию
+
+### 3. Telegram-бот (orders/bot.py)
+- Уведомления о новых заказах
+- Команды: `/sales_report`, `/user_activity`, `/product_popularity`, `/order_status_report`
+
+### 4. Административный интерфейс
+- Управление товарами и категориями (для менеджеров)
+- Управление заказами и статусами
+- Стандартная Django admin-панель: http://127.0.0.1:8000/admin/
+
+---
+
+## Команды
+
+```bash
+# Запуск сервера разработки
+python manage.py runserver
+
+# Запуск тестов
+python manage.py test
+python manage.py test orders  # только тесты orders
+
+# Создание миграций
+python manage.py makemigrations
+
+# Применение миграций
+python manage.py migrate
+
+# Сбор статики (для production)
+python manage.py collectstatic
+
+# Запуск Telegram-бота
+python orders/bot.py
 ```
-Узел	Назначение	Особые замечания
-flower_delivery/settings.py	Глобальная конфигурация проекта	Читает config.json; fallback-ключ SECRET_KEY хранится в репозитории — убрать в переменные окружения (raw.githubusercontent.com)
 
-media/products/	Фотографии товаров	При росте объёма вынести в S3/MinIO
-fileviewer/	Просмотр файлов на сервере	Нет аутентификации; можно читать произвольные файлы внутри base_dir (raw.githubusercontent.com)
+---
 
+## Конфигурация
+
+Все секреты хранятся в `config.json` (не коммитится в репозиторий):
+
+| Параметр | Описание |
+|----------|----------|
+| `secret_key` | Секретный ключ Django |
+| `debug` | Режим отладки (true/false) |
+| `allowed_hosts` | Разрешенные хосты |
+| `telegram_token` | Токен Telegram-бота |
+| `chat_id` | ID чата для уведомлений |
+| `dadata_token` | Токен DaData API |
+| `exclude_files_and_dirs` | Исключения для fileviewer |
+
+---
+
+## Технологии
+
+- **Backend:** Django 5.0, Django REST Framework
+- **Database:** SQLite (по умолчанию), PostgreSQL (для production)
+- **Telegram:** aiogram 3.10
+- **Валидация адресов:** DaData API
+- **Frontend:** Django Templates, CSS, JavaScript
+
+---
+
+## Production (Gunicorn + Nginx)
+
+```bash
+# Установка Gunicorn
+pip install gunicorn
+
+# Запуск
+gunicorn flower_delivery.wsgi:application --bind 0.0.0.0:8000
 ```
-3. Модули / пакеты (основное API)
-Модуль	Роль и публичный интерфейс	Зависимости
-flower_delivery.settings	Настройки Django, чтение config.json, REST-framework, логгирование	django, djangorestframework (raw.githubusercontent.com)
 
-orders.models	Product, ProductCategory, Cart, Order, Review и связующая OrderProduct	django, users.Address, orders.bot_utils (raw.githubusercontent.com)
+---
 
-orders.views	40+ функций — витрина (index, product_detail), корзина (add_to_cart, cart_detail), менеджерские CRUD-handers (manage_*), checkout, отмена заказа	orders.models/forms, users.models, Telegram utils (raw.githubusercontent.com)
+## Лицензия
 
-orders.bot_utils	notify_new_order, notify_order_cancellation → формируют текст и шлют в Telegram	requests, Telegram Bot API (raw.githubusercontent.com)
-
-users.models	CustomUser (поле role), Address (расширенная модель адреса)	django (raw.githubusercontent.com)
-
-users.views	Регистрация, логин с объединением гостей и пользовательской корзины, CRUD адресов, вызовы DaData	dadata, orders.models (raw.githubusercontent.com)
-
-fileviewer.views	list_files, view_file с чёрным списком путей EXCLUDE_FILES_AND_DIRS	os, json, Django templates (raw.githubusercontent.com)
-
-4. Ключевые переменные и конфигурация
-Переменная	Откуда берётся	Значение/роль
-SECRET_KEY, DEBUG, ALLOWED_HOSTS	config.json → settings.py	Секрет, режим среды, допустимые хосты (raw.githubusercontent.com)
-
-AIORGRAM_API_TOKEN, WEBHOOK_URL	settings.py	Токен и Webhook Telegram-бота
-telegram_token, chat_id	config.json → orders/bot_utils.py	Авторизация и чат для уведомлений (raw.githubusercontent.com)
-
-dadata_token	config.json → users/views.py	Авторизация в DaData API (raw.githubusercontent.com)
-
-EXCLUDE_FILES_AND_DIRS	config.json для fileviewer	Файлы/папки, скрываемые от просмотра (raw.githubusercontent.com)
-
-DB	settings.DATABASES — SQLite	Просто меняется на PostgreSQL (raw.githubusercontent.com)
-
-
+MIT License
